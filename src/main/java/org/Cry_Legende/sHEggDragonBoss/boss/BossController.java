@@ -526,7 +526,7 @@ public abstract class BossController extends BukkitRunnable {
         Location center = boss.getLocation().add(0, boss.getHeight() / 2.0, 0);
         finaleDone = true;
         onFinale();
-        DeathEffects.finale(plugin, deathSettings(), center, viewers());
+        DeathEffects.finale(plugin, deathSettings(), center);
         Player killer = deathKiller();
         finishing = true;
         try {

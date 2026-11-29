@@ -247,7 +247,7 @@ public final class ConfigReader {
 
     public Sound sound(String path) {
         Object value = valueOrShipped(path);
-        if (value == null || String.valueOf(value).isBlank()) return null;
+        if (value == null || String.valueOf(value).isBlank() || "none".equalsIgnoreCase(String.valueOf(value).trim())) return null;
         Sound parsed = parseSound(String.valueOf(value));
         if (parsed != null) return parsed;
         Sound fallback = shipped(path) == null ? null : parseSound(String.valueOf(shipped(path)));

@@ -6,14 +6,11 @@ import org.Cry_Legende.sHEggDragonBoss.config.Fx;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
-import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.Collection;
 
 /**
  * Le final de la mort d'un boss : une explosion de particules, des éclats, deux anneaux qui s'élargissent, une colonne de
- * lumière qui monte, et les sons de la victoire. Joué juste avant le coup de grâce ; l'animation continue quelques ticks
+ * lumière qui monte, et les sons du final (entendus autour du boss). Joué juste avant le coup de grâce ; l'animation continue quelques ticks
  * après la mort du boss (elle ne dépend plus de lui).
  */
 public final class DeathEffects {
@@ -26,7 +23,7 @@ public final class DeathEffects {
     private DeathEffects() {
     }
 
-    public static void finale(SHEggDragonBoss plugin, DeathSettings settings, Location center, Collection<Player> audience) {
+    public static void finale(SHEggDragonBoss plugin, DeathSettings settings, Location center) {
         World world = center.getWorld();
         if (world == null) return;
 
@@ -36,7 +33,6 @@ public final class DeathEffects {
         }
         settings.finaleSound().play(center);
         settings.finaleExtraSound().play(center);
-        for (Player player : audience) settings.victorySound().playFor(player);
 
         // Le point est copié : l'animation vit plus longtemps que l'appelant
         Location at = center.clone();

@@ -54,7 +54,7 @@
 #   Couleurs      : codes Minecraft avec '&'. Exemple : '&cRouge &l&ngras souligné'.
 #   Sons          : nom Bukkit (ENTITY_ENDER_DRAGON_GROWL) ou clé (minecraft:entity.ender_dragon.growl).
 #                   Chaque son a un volume (0 = muet, au-delà de 1 le son porte plus loin) et une hauteur
-#                   (pitch : 0.5 grave à 2.0 aigu). Un nom vide ("") désactive le son.
+#                   (pitch : 0.5 grave à 2.0 aigu). Un nom vide ("") ou none désactive le son.
 #   Particules    : nom de particule Bukkit sans données (CLOUD, SCULK_SOUL...). BLOCK, DUST, ITEM... sont refusées.
 #                   Un nom vide ("") désactive l'effet. count = nombre, spread = dispersion en blocs, speed = vitesse.
 #   Durées        : en ticks (20 ticks = 1 seconde) quand la clé se termine par -ticks, sinon en secondes.
@@ -471,10 +471,10 @@ bosses:
         sound: "ENTITY_GENERIC_EXPLODE"
         volume: 4.0
         pitch: 0.8
-      # Entendu par les joueurs qui suivaient le combat.
+      # Entendu seulement par celui qui reçoit les récompenses du boss (grande récompense).
       victory-sound:
         sound: "UI_TOAST_CHALLENGE_COMPLETE"
-        volume: 1.0
+        volume: 0.5
         pitch: 1.0
 
     # --- RÉCOMPENSES ---
@@ -951,10 +951,10 @@ bosses:
         sound: "ENTITY_CREAKING_DEATH"
         volume: 3.0
         pitch: 0.6
-      # Entendu par les joueurs qui suivaient le combat.
+      # Entendu seulement par celui qui reçoit les récompenses du boss (grande récompense).
       victory-sound:
         sound: "UI_TOAST_CHALLENGE_COMPLETE"
-        volume: 1.0
+        volume: 0.5
         pitch: 1.0
 
     # --- RÉCOMPENSES ---

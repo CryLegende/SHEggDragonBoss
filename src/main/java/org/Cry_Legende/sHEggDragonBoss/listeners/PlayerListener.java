@@ -169,7 +169,7 @@ public class PlayerListener implements Listener {
 
         // Mort sans la scène (un autre plugin a mis ses PV à 0, /kill...) : le final éclate quand même
         if (!stagedFinale && settings.death().enabled()) {
-            DeathEffects.finale(plugin, settings.death(), loc.clone().add(0, entity.getHeight() / 2.0, 0), audience);
+            DeathEffects.finale(plugin, settings.death(), loc.clone().add(0, entity.getHeight() / 2.0, 0));
         }
         settings.deathSound().play(loc);
         event.getDrops().clear();

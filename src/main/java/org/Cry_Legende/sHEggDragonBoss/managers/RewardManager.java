@@ -51,6 +51,8 @@ public final class RewardManager {
         List<Ranked> ranking = ranking(contributions);
         Player winner = winner(killer, ranking);
 
+        // Le son de victoire n'est entendu que par celui qui reçoit les récompenses
+        if (winner != null) settings.death().victorySound().playFor(winner);
         announce(plugin, type, settings, ranking, winner, audience);
         plugin.getLogManager().log(plugin.getMessages().journal("rewards",
             "island", islandName(plugin, island),
