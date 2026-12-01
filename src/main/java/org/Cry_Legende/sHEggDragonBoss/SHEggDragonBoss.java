@@ -25,7 +25,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
 
@@ -201,7 +200,7 @@ public final class SHEggDragonBoss extends JavaPlugin {
      * à eux ne sont chargées qu'ici : sans eux, le plugin se comporte exactement comme avant.
      */
     private void enableNetwork() {
-        if (!getConfig().getBoolean("reseau.actif", true)) return;
+        if (!configManager.yaml().getBoolean("reseau.actif", true)) return;
         if (!Bukkit.getPluginManager().isPluginEnabled("SHNetwork") || !Bukkit.getPluginManager().isPluginEnabled("SHSkyBridge")) return;
         try {
             network = ShNetworkLink.open();
@@ -279,25 +278,28 @@ public final class SHEggDragonBoss extends JavaPlugin {
      * @throws IllegalStateException le fichier invalide et la cause
      */
     public int reloadAll() {
+        YamlConfiguration loadedConfig;
         try {
-            new YamlConfiguration().load(new File(getDataFolder(), "config.yml"));
+            loadedConfig = ConfigManager.read(this);
         } catch (IOException | InvalidConfigurationException e) {
-            throw new IllegalStateException("config.yml : " + oneLine(e), e);
+            throw new IllegalStateException(oneLine("config.yml", e), e);
         }
         YamlConfiguration loadedMessages;
         try {
             loadedMessages = messages.read();
         } catch (IOException | InvalidConfigurationException e) {
-            throw new IllegalStateException("messages.yml : " + oneLine(e), e);
+            throw new IllegalStateException(oneLine("messages.yml", e), e);
         }
         messages.apply(loadedMessages);
-        configManager.loadConfig();
+        configManager.apply(loadedConfig);
         return messages.warnings() + configManager.warnings();
     }
 
-    private static String oneLine(Exception e) {
+    /** « fichier : erreur » sur une ligne (FichierConfig nomme déjà le fichier dans une erreur de YAML). */
+    private static String oneLine(String file, Exception e) {
         String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-        return message.replaceAll("\\s*\\R\\s*", " ").trim();
+        message = message.replaceAll("\\s*\\R\\s*", " ").trim();
+        return message.startsWith(file + " : ") ? message : file + " : " + message;
     }
 
     public static SHEggDragonBoss getInstance() {

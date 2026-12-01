@@ -20,6 +20,8 @@ public record DragonSettings(
     String roarBarTitle,
     BarColor barColor,
     BarStyle barStyle,
+    BarColor enragedBarColor,
+    int enragedFromPhase,
     double health,
     DynamicStats dynamicStats,
     int phantomSize,
@@ -73,7 +75,7 @@ public record DragonSettings(
     }
 
     /**
-     * Le plongeon : le dragon se cabre au-dessus d'un joueur, fixe l'endroit visé pendant {@code lockTicks} (un cercle de
+     * Le plongeon : le dragon se cabre {@code height} blocs au-dessus d'un joueur, fixe l'endroit visé pendant {@code lockTicks} (un cercle de
      * particules le montre), puis fond dessus. L'impact blesse tout ce qui est à moins de {@code hitRadius} blocs ; le dragon
      * reste ensuite étourdi {@code stunTicks} ticks, plus vulnérable ({@code stunDamageMultiplier}).
      */
@@ -81,6 +83,7 @@ public record DragonSettings(
         boolean enabled,
         int cooldownTicks,
         double range,
+        double height,
         int warningTicks,
         int lockTicks,
         double speed,

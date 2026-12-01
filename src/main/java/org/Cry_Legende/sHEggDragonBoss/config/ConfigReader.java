@@ -1,8 +1,11 @@
 package org.Cry_Legende.sHEggDragonBoss.config;
 
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import org.Cry_Legende.sHEggDragonBoss.NomsJeu;
 import org.bukkit.ChatColor;
+import org.bukkit.Keyed;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.Sound;
@@ -230,15 +233,15 @@ public final class ConfigReader {
     }
 
     private static EntityType parseLivingEntity(Object value) {
-        EntityType type = parseEnum(value, EntityType.class);
+        EntityType type = value == null ? null
+            : NomsJeu.chercher(registry(RegistryKey.ENTITY_TYPE), String.valueOf(value), null, null, null);
         if (type == null || !type.isSpawnable() || type.getEntityClass() == null) return null;
         return LivingEntity.class.isAssignableFrom(type.getEntityClass()) ? type : null;
     }
 
     public PotionEffectType potionEffect(String raw, String path) {
         if (raw != null && !raw.isBlank()) {
-            NamespacedKey key = NamespacedKey.fromString(raw.trim().toLowerCase(Locale.ROOT));
-            PotionEffectType type = key == null ? null : Registry.MOB_EFFECT.get(key);
+            PotionEffectType type = NomsJeu.chercher(registry(RegistryKey.MOB_EFFECT), raw, null, null, null);
             if (type != null) return type;
         }
         warn("Effet de potion inconnu dans '" + path + "' : '" + raw + "'. Effet ignoré.");
@@ -257,16 +260,7 @@ public final class ConfigReader {
 
     /** Son lu en config : nom Bukkit (ENTITY_PLAYER_LEVELUP) ou clé (minecraft:entity.player.levelup). */
     private static Sound parseSound(String raw) {
-        String s = raw.trim();
-        if (s.indexOf(':') >= 0 || s.indexOf('.') >= 0) {
-            NamespacedKey key = NamespacedKey.fromString(s.toLowerCase(Locale.ROOT));
-            return key == null ? null : Registry.SOUND_EVENT.get(key);
-        }
-        try {
-            return (Sound) Sound.class.getField(s.toUpperCase(Locale.ROOT)).get(null);
-        } catch (ReflectiveOperationException | ClassCastException e) {
-            return null;
-        }
+        return NomsJeu.chercher(registry(RegistryKey.SOUND_EVENT), raw, null, null, null);
     }
 
     /** Son réglable : {@code path.sound}, {@code path.volume}, {@code path.pitch}. Un nom vide désactive le son. */
@@ -291,7 +285,7 @@ public final class ConfigReader {
     /** Les particules qui exigent des données (BLOCK, DUST, ITEM...) ne peuvent pas être jouées depuis la config. */
     private static Particle parseParticle(Object value) {
         if (value == null) return null;
-        Particle particle = parseEnum(value, Particle.class);
+        Particle particle = NomsJeu.chercher(registry(RegistryKey.PARTICLE_TYPE), String.valueOf(value), null, null, null);
         return particle != null && particle.getDataType() == Void.class ? particle : null;
     }
 
@@ -323,6 +317,10 @@ public final class ConfigReader {
     }
 
     // ------------------------------------------------------------------ conversions
+
+    private static <T extends Keyed> Registry<T> registry(RegistryKey<T> key) {
+        return RegistryAccess.registryAccess().getRegistry(key);
+    }
 
     private static Integer asInt(Object value) {
         if (!(value instanceof Number number)) return null;

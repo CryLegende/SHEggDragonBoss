@@ -34,9 +34,6 @@ public final class RewardManager {
     private record Ranked(Player player, double share) {
     }
 
-    /** Nombre de lignes du classement envoyé dans le chat. */
-    private static final int SUMMARY_LINES = 5;
-
     private RewardManager() {
     }
 
@@ -134,7 +131,7 @@ public final class RewardManager {
 
         String header = messages.format(base + "death-summary-header", "name", name);
         List<String> lines = new ArrayList<>();
-        for (int i = 0; i < Math.min(SUMMARY_LINES, ranking.size()); i++) {
+        for (int i = 0; i < Math.min(settings.rewards().rankingLines(), ranking.size()); i++) {
             Ranked ranked = ranking.get(i);
             long percent = Math.round(ranked.share() * 100.0);
             if (percent < 1) continue;

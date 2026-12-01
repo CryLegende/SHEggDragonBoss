@@ -11,7 +11,8 @@ import java.util.List;
  *   <li>{@code xp} : points d'expérience donnés au tueur ;</li>
  *   <li>{@code commands} : lancées une fois pour le tueur ;</li>
  *   <li>{@code rolls} et {@code rollCommands} : les commandes de tirage au sort sont lancées {@code rolls} fois pour le tueur ;</li>
- *   <li>{@code items} : lâchés sur place, une fois.</li>
+ *   <li>{@code items} : lâchés sur place, une fois ;</li>
+ *   <li>{@code rankingLines} : nombre de combattants du classement envoyé dans le chat à la mort.</li>
  * </ul>
  */
 public record Rewards(
@@ -19,7 +20,8 @@ public record Rewards(
     int rolls,
     List<String> commands,
     List<String> rollCommands,
-    List<ItemReward> items
+    List<ItemReward> items,
+    int rankingLines
 ) {
 
     /** Un objet de récompense ; {@code name} est nul et {@code lore} vide quand l'objet n'est pas personnalisé. */

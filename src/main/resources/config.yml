@@ -47,8 +47,9 @@
 # Les textes (messages, titres, noms, barres de boss, hologrammes, lores) sont dans messages.yml.
 # Ce fichier est lu au démarrage du serveur et par /sheggdragonboss reload (les boss en cours appliquent les
 # nouveaux réglages au tick suivant ; le nom du privilège d'île et la section reseau ne sont lus qu'au démarrage).
-# Une clé absente ou une valeur invalide (matériau, son, particule, entité, effet inconnu...) produit un
-# avertissement dans la console et la valeur livrée avec le plugin est utilisée. Rien ne plante.
+# Une option absente de ce fichier y est ajoutée au démarrage et au reload, avec la valeur livrée avec le plugin. Une valeur
+# invalide (matériau, son, particule, entité, effet inconnu...) produit un avertissement dans la console et la valeur livrée
+# est utilisée. Rien ne plante.
 #
 # Conventions :
 #   Couleurs      : codes Minecraft avec '&'. Exemple : '&cRouge &l&ngras souligné'.
@@ -201,11 +202,15 @@ bosses:
   dragon:
     # Type de créature : une créature vivante invocable (PHANTOM).
     entity-type: "PHANTOM"
-    # Barre de boss vue par les membres de l'île (titre : messages.yml, bosses.dragon). Elle rougit à la deuxième phase.
+    # Barre de boss vue par les membres de l'île (titre : messages.yml, bosses.dragon). Elle prend enraged-color une fois
+    # enraged-from-phase phases franchies.
     # color : PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE. style : SOLID, SEGMENTED_6, SEGMENTED_10, SEGMENTED_12, SEGMENTED_20.
     bossbar:
       color: "PURPLE"
       style: "SOLID"
+      # Couleur de la barre quand le dragon est enragé, et nombre de phases (rugissements) franchies à partir duquel il l'est.
+      enraged-color: "RED"
+      enraged-from-phase: 2
     # PV de base. Les PV réels ajoutent dynamic-stats (voir plus bas).
     health: 600.0
     # Taille du Phantom (quand le modèle 3D est coupé).
@@ -295,6 +300,8 @@ bosses:
       cooldown-ticks: 220
       # Le joueur visé est tiré au hasard parmi ceux qui sont à moins de range blocs.
       range: 32.0
+      # Hauteur, en blocs, à laquelle il se cabre au-dessus de sa proie avant de plonger.
+      height: 9.0
       # Temps total de la mise en position, en ticks : le dragon se cabre au-dessus de sa proie (qu'il suit), puis pendant les
       # lock-ticks derniers ticks l'endroit visé est fixé (cercle de particules) et il ne bouge plus.
       warning-ticks: 32
@@ -491,6 +498,8 @@ bosses:
       # Lancées `rolls` fois pour le tueur (le tirage au sort).
       roll-commands:
         - "give {player} diamond 1"
+      # Nombre de meilleurs combattants affichés dans le classement envoyé dans le chat à la mort (0 : aucun).
+      ranking-lines: 5
       # Objets lâchés à la mort du boss. Pour n'en lâcher aucun, écrire 'items: []'.
       # Exemple d'objet personnalisé :
       #   - material: "DIAMOND"
@@ -973,6 +982,8 @@ bosses:
       # Lancées `rolls` fois pour le tueur (le tirage au sort).
       roll-commands:
         - "give {player} diamond 1"
+      # Nombre de meilleurs combattants affichés dans le classement envoyé dans le chat à la mort (0 : aucun).
+      ranking-lines: 5
       # Objets lâchés à la mort (même format que le dragon). Aucun par défaut : les récompenses passent par les commandes.
       items: []
 

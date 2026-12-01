@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHEggDragonBoss.config;
 
+import org.Cry_Legende.sHEggDragonBoss.FichierConfig;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.Configuration;
@@ -7,7 +8,6 @@ import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -29,13 +29,11 @@ public final class Messages {
     private static final Pattern HEX = Pattern.compile("&#([0-9a-fA-F]{6})");
 
     private final JavaPlugin plugin;
-    private final File file;
     private YamlConfiguration config = new YamlConfiguration();
     private final Set<String> warned = ConcurrentHashMap.newKeySet();
 
     public Messages(JavaPlugin plugin) {
         this.plugin = plugin;
-        this.file = new File(plugin.getDataFolder(), "messages.yml");
     }
 
     /** Lit messages.yml (copié depuis le jar s'il manque) au démarrage. Illisible : les textes du jar sont utilisés. */
@@ -55,15 +53,12 @@ public final class Messages {
     }
 
     /**
-     * Lit messages.yml sans rien remplacer (copié depuis le jar s'il manque) : à appliquer avec {@link #apply} une fois
-     * tous les fichiers relus. Lève l'erreur de lecture au lieu de retomber sur les textes du jar.
+     * Lit messages.yml sans rien remplacer (copié depuis le jar s'il manque, complété des textes nouveaux du jar) : à
+     * appliquer avec {@link #apply} une fois tous les fichiers relus. Lève l'erreur de lecture au lieu de retomber sur
+     * les textes du jar.
      */
     public YamlConfiguration read() throws IOException, InvalidConfigurationException {
-        if (!file.exists()) plugin.saveResource("messages.yml", false);
-        YamlConfiguration loaded = new YamlConfiguration();
-        loaded.load(file);
-        attachDefaults(loaded);
-        return loaded;
+        return FichierConfig.charger(plugin, "messages.yml");
     }
 
     /** Remplace les textes en mémoire par ceux de {@code loaded}. */

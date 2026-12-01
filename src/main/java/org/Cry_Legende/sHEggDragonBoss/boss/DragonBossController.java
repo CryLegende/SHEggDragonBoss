@@ -63,8 +63,6 @@ public class DragonBossController extends BossController {
 
     /** Durée maximale de la descente, en ticks : au-delà, l'impact a lieu là où il est arrivé. */
     private static final int DIVE_TIMEOUT_TICKS = 60;
-    /** Hauteur, en blocs, à laquelle il se cabre au-dessus de sa proie avant de plonger. */
-    private static final double DIVE_HEIGHT = 9.0;
 
     private DragonSettings settings;
     private State state = State.ORBIT;
@@ -328,7 +326,7 @@ public class DragonBossController extends BossController {
         }
         if (stateEnd - tickCounter > dive.lockTicks()) {
             // Il se cabre au-dessus de sa proie, qu'il suit encore
-            moveToward(victim.getLocation().add(0, DIVE_HEIGHT, 0), maxStep() * 1.5, victim.getLocation());
+            moveToward(victim.getLocation().add(0, dive.height(), 0), maxStep() * 1.5, victim.getLocation());
         } else {
             // L'endroit visé est fixé : un cercle de particules au sol le montre, le dragon ne bouge plus
             if (lockedPoint == null) lockedPoint = victim.getLocation().clone();
@@ -658,8 +656,8 @@ public class DragonBossController extends BossController {
 
     @Override
     protected BarColor barColor() {
-        // La barre rougit quand le dragon est enragé (deux phases franchies)
-        return phasesStarted >= 2 ? BarColor.RED : settings.barColor();
+        // La barre change de couleur quand le dragon est enragé (bossbar.enraged-from-phase phases franchies)
+        return phasesStarted >= settings.enragedFromPhase() ? settings.enragedBarColor() : settings.barColor();
     }
 
     @Override

@@ -1,5 +1,6 @@
 package org.Cry_Legende.sHEggDragonBoss.managers;
 
+import org.Cry_Legende.sHEggDragonBoss.FichierConfig;
 import org.Cry_Legende.sHEggDragonBoss.SHEggDragonBoss;
 import org.Cry_Legende.sHEggDragonBoss.boss.BossType;
 import org.Cry_Legende.sHEggDragonBoss.config.BossSettings;
@@ -18,9 +19,14 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
-import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.potion.PotionEffectType;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -30,7 +36,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Lit config.yml une fois au démarrage (le plugin n'a pas de rechargement) et en tire des réglages immuables.
+ * Lit config.yml au démarrage et à /sheggdragonboss reload, et en tire des réglages immuables.
  * Toute la validation passe par {@link ConfigReader} : valeur inconnue = avertissement + valeur livrée.
  */
 public class ConfigManager {
@@ -39,6 +45,7 @@ public class ConfigManager {
 
     private final SHEggDragonBoss plugin;
 
+    private YamlConfiguration config = new YamlConfiguration();
     private CommonMessages common;
     private final Map<BossType, RitualSettings> rituals = new EnumMap<>(BossType.class);
     private final Map<Material, RitualSettings> ritualsByBlock = new HashMap<>();
@@ -52,10 +59,37 @@ public class ConfigManager {
         this.plugin = plugin;
     }
 
+    /**
+     * Lit config.yml au démarrage (le fichier est complété des options nouvelles du jar). Fichier illisible : les valeurs
+     * livrées avec le plugin sont utilisées.
+     */
     public void loadConfig() {
-        plugin.saveDefaultConfig();
-        plugin.reloadConfig();
-        FileConfiguration config = plugin.getConfig();
+        YamlConfiguration loaded;
+        try {
+            loaded = read(plugin);
+        } catch (IOException | InvalidConfigurationException e) {
+            plugin.getLogger().severe("config.yml illisible (" + e.getMessage() + ") : les valeurs livrées avec le plugin sont utilisées.");
+            loaded = new YamlConfiguration();
+            try (InputStream jar = plugin.getResource("config.yml")) {
+                if (jar != null) loaded.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(jar, StandardCharsets.UTF_8)));
+            } catch (IOException ignored) {
+                // Sans le fichier du jar, chaque clé prend la valeur neutre de ConfigReader
+            }
+        }
+        apply(loaded);
+    }
+
+    /**
+     * Lit config.yml (copié depuis le jar s'il manque, complété des options nouvelles du jar) sans rien remplacer : à
+     * appliquer avec {@link #apply}. Lève l'erreur de lecture.
+     */
+    public static YamlConfiguration read(SHEggDragonBoss plugin) throws IOException, InvalidConfigurationException {
+        return FichierConfig.charger(plugin, "config.yml");
+    }
+
+    /** Remplace les réglages en mémoire par ceux de {@code loaded}. */
+    public void apply(YamlConfiguration loaded) {
+        this.config = loaded;
         ConfigReader in = new ConfigReader(config, plugin.getLogger());
         Messages m = plugin.getMessages();
 
@@ -190,6 +224,7 @@ public class ConfigManager {
             in.bool(dv + "enabled"),
             in.integer(dv + "cooldown-ticks", 1),
             in.decimal(dv + "range", 1.0, 128.0),
+            in.decimal(dv + "height", 0.0, 64.0),
             in.integer(dv + "warning-ticks", 2),
             in.integer(dv + "lock-ticks", 0),
             in.decimal(dv + "speed", 0.1, 8.0),
@@ -226,6 +261,8 @@ public class ConfigManager {
             m.text("bosses.dragon.bossbar-roar-title"),
             in.enumValue(p + "bossbar.color", BarColor.class),
             in.enumValue(p + "bossbar.style", BarStyle.class),
+            in.enumValue(p + "bossbar.enraged-color", BarColor.class),
+            in.integer(p + "bossbar.enraged-from-phase", 1),
             in.decimal(p + "health", 1.0),
             dynamicStats(in, p),
             in.integer(p + "phantom-size", 0),
@@ -274,10 +311,10 @@ public class ConfigManager {
     /** Modèle 3D du dragon ; la bouche est une liste [droite, haut, avant] (blocs à l'échelle 1). */
     private DragonSettings.Model readDragonModel(ConfigReader in, String p) {
         double[] mouth = {0.0, 0.22, 3.6};
-        List<Double> raw = plugin.getConfig().getDoubleList(p + "mouth");
+        List<Double> raw = config.getDoubleList(p + "mouth");
         if (raw.size() == 3) {
             for (int i = 0; i < 3; i++) mouth[i] = Math.max(-16.0, Math.min(16.0, raw.get(i)));
-        } else if (plugin.getConfig().contains(p + "mouth")) {
+        } else if (config.contains(p + "mouth")) {
             in.warn("'" + p + "mouth' ignoré : une liste de trois nombres [droite, haut, avant] est attendue.");
         }
         return new DragonSettings.Model(
@@ -295,7 +332,7 @@ public class ConfigManager {
     /** Seuils de PV (en % du maximum, entre 0 et 100 exclus), du plus haut au plus bas. Une valeur invalide est ignorée. */
     private List<Double> readPercentages(ConfigReader in, String path) {
         List<Double> percents = new ArrayList<>();
-        for (Object entry : plugin.getConfig().getList(path, List.of())) {
+        for (Object entry : config.getList(path, List.of())) {
             if (entry instanceof Number number && number.doubleValue() > 0.0 && number.doubleValue() < 100.0) {
                 percents.add(number.doubleValue());
             } else {
@@ -506,7 +543,7 @@ public class ConfigManager {
     /** Phases d'invulnérabilité, de la plus haute à la plus basse part de PV. Une entrée invalide est ignorée. */
     private List<CreakingSettings.Phase> readPhases(ConfigReader in, String path) {
         List<CreakingSettings.Phase> phases = new ArrayList<>();
-        List<Map<?, ?>> raw = plugin.getConfig().getMapList(path);
+        List<Map<?, ?>> raw = config.getMapList(path);
         int index = 0;
         for (Map<?, ?> entry : raw) {
             index++;
@@ -525,7 +562,7 @@ public class ConfigManager {
 
     private List<CreakingSettings.Effect> readEffects(ConfigReader in, String path) {
         List<CreakingSettings.Effect> effects = new ArrayList<>();
-        for (Map<?, ?> entry : plugin.getConfig().getMapList(path)) {
+        for (Map<?, ?> entry : config.getMapList(path)) {
             Object type = entry.get("type");
             PotionEffectType effect = in.potionEffect(type == null ? null : String.valueOf(type), path);
             if (effect == null) continue;
@@ -545,7 +582,7 @@ public class ConfigManager {
     /** Effets du Noir : un type et un niveau (la durée est celle de la fenêtre). Une entrée invalide est ignorée. */
     private List<CreakingSettings.BlindEffect> readBlindEffects(ConfigReader in, String path) {
         List<CreakingSettings.BlindEffect> effects = new ArrayList<>();
-        for (Map<?, ?> entry : plugin.getConfig().getMapList(path)) {
+        for (Map<?, ?> entry : config.getMapList(path)) {
             Object type = entry.get("type");
             PotionEffectType effect = in.potionEffect(type == null ? null : String.valueOf(type), path);
             if (effect == null) continue;
@@ -566,7 +603,7 @@ public class ConfigManager {
 
     private Rewards rewards(ConfigReader in, String p) {
         List<Rewards.ItemReward> items = new ArrayList<>();
-        for (Map<?, ?> entry : plugin.getConfig().getMapList(p + "items")) {
+        for (Map<?, ?> entry : config.getMapList(p + "items")) {
             Object materialName = entry.get("material");
             Material material = materialName == null ? null : Material.matchMaterial(String.valueOf(materialName).trim());
             if (material == null || material.isLegacy() || material.isAir() || !material.isItem()) {
@@ -584,12 +621,18 @@ public class ConfigManager {
         return new Rewards(
             in.integer(p + "xp-reward", 0),
             in.integer(p + "rolls", 0),
-            List.copyOf(plugin.getConfig().getStringList(p + "commands")),
-            List.copyOf(plugin.getConfig().getStringList(p + "roll-commands")),
-            List.copyOf(items));
+            List.copyOf(config.getStringList(p + "commands")),
+            List.copyOf(config.getStringList(p + "roll-commands")),
+            List.copyOf(items),
+            in.integer(p + "ranking-lines", 0));
     }
 
     // ------------------------------------------------------------------ accès
+
+    /** config.yml tel qu'il a été lu au dernier chargement (valeurs du jar en défauts). */
+    public YamlConfiguration yaml() {
+        return config;
+    }
 
     /** Avertissements de lecture de config.yml au dernier chargement. */
     public int warnings() {
