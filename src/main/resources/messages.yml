@@ -58,8 +58,6 @@ commands:
   summon-success: "&7&l« &a&lSH &8&l» &7Boss %name% &7invoqué pour &a%player% &7sur l'île de &a%island% &7(&a%health% &7PV)."
   # Refus, à l'expéditeur (le joueur reçoit summon.refused). Placeholders : %name%, %player%, %reason% (voir summon.reasons).
   summon-refused: "&7&l« &c&lSH &8&l» &7Invocation de %name% &7refusée pour &c%player% &7: &c%reason%&7."
-  # Envoyé au joueur dont l'inventaire est plein : l'objet est posé à ses pieds.
-  inventory-full: "&7&l« &6&lSH &8&l» &7Votre inventaire est plein : l'objet a été posé &6au sol&7."
   # /sheggdragonboss list. Placeholders de header : %bosses% boss (actifs et dormants), %rituals% rituels en cours.
   list:
     none: "&7&l« &e&lSH &8&l» &7Aucun boss ni rituel en cours."

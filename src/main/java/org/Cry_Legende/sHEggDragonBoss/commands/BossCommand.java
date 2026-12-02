@@ -1,6 +1,7 @@
 package org.Cry_Legende.sHEggDragonBoss.commands;
 
 import com.bgsoftware.superiorskyblock.api.island.Island;
+import org.Cry_Legende.sHEggDragonBoss.Dons;
 import org.Cry_Legende.sHEggDragonBoss.SHEggDragonBoss;
 import org.Cry_Legende.sHEggDragonBoss.boss.BossType;
 import org.Cry_Legende.sHEggDragonBoss.config.Messages;
@@ -206,12 +207,8 @@ public final class BossCommand implements CommandExecutor, TabCompleter {
             messages.send(sender, "commands.ritual-disabled");
             return;
         }
-        // addItem découpe les piles ; ce qui ne rentre pas est posé aux pieds du joueur
-        Map<Integer, ItemStack> leftover = target.getInventory().addItem(stack);
-        if (!leftover.isEmpty()) {
-            leftover.values().forEach(rest -> target.getWorld().dropItemNaturally(target.getLocation(), rest));
-            messages.send(target, "commands.inventory-full");
-        }
+        // Comme /give : ce qui ne rentre pas dans l'inventaire est posé sur le joueur, à son nom
+        Dons.donner(target, stack);
         messages.send(sender, "commands.give-success", "amount", String.valueOf(amount),
             "item", messages.text("commands.item-names." + kind.id()), "player", target.getName());
     }
