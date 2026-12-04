@@ -39,7 +39,9 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Rituels (clic droit sur le bloc, casse du bloc) et vie des boss (dégâts, mort, reprise après redémarrage).
@@ -51,6 +53,11 @@ public class PlayerListener implements Listener {
     private final BossManager bossManager;
     private final HeartManager heartManager;
     private final ConfigManager configManager;
+    /**
+     * Les boss dont la mort a déjà été traitée. Le Creaking reste en vie le temps de se défaire après le coup final, et la remise
+     * à 0 de ses PV le fait mourir une seconde fois : sans ce garde-fou, le tueur recevait toutes les récompenses en double.
+     */
+    private final Set<UUID> handledDeaths = ConcurrentHashMap.newKeySet();
 
     public PlayerListener(SHEggDragonBoss plugin) {
         this.plugin = plugin;
@@ -145,6 +152,12 @@ public class PlayerListener implements Listener {
         if (!entity.getPersistentDataContainer().has(SHEggDragonBoss.BOSS_KEY, PersistentDataType.BYTE)) return;
         BossType type = BossType.of(entity.getPersistentDataContainer());
         if (type == null) return;
+        // Une seule mort par boss : la seconde ne lâche rien et ne refait ni annonce, ni final, ni récompenses
+        if (!handledDeaths.add(entity.getUniqueId())) {
+            event.getDrops().clear();
+            event.setDroppedExp(0);
+            return;
+        }
         BossSettings settings = configManager.bossSettings(type);
 
         // Le contrôleur sait qui a porté le coup fatal et ce que chacun a fait au boss : à lire avant qu'il ne soit retiré
