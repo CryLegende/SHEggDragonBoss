@@ -250,9 +250,10 @@ bosses:
     attack-cooldown-ticks: 40
     # Vitesse de déplacement maximale (1 = 0.1 bloc par tick). Chaque phase l'augmente de phase-speed-bonus.
     movement-speed-multiplier: 7
-    # Aucun coup ne retire plus de ce pourcentage des PV max du boss (0 : pas de plafond). 1.2 % = au moins 84 coups,
-    # quelle que soit la force du coup.
-    max-hit-percent: 1.2
+    # Aucun coup ne retire plus de ce pourcentage des PV max du boss (0 : pas de plafond). 0.3 % = au moins 334 coups,
+    # quelle que soit la force du coup : un gros équipement sur le petit boss d'une petite île (le sien, prêté, ou en aide)
+    # ne va pas plus vite que chez lui. Un petit équipement reste sous le plafond et n'est pas touché.
+    max-hit-percent: 0.3
     # Causes de dégâts ignorées par le boss. Noms de EntityDamageEvent.DamageCause.
     immune-damage-causes:
       - SUFFOCATION
@@ -512,11 +513,14 @@ bosses:
         - material: "PHANTOM_MEMBRANE"
           amount: 1
 
-    # PV dynamiques : PV de base + health-per-island-level × niveau de l'île + health-per-island-member × membres.
+    # PV dynamiques : PV de base + health-per-island-level × niveau de l'île + health-per-island-member × membres,
+    # au plus max-health (0 : pas de maximum). Au-delà de max-health, des PV en plus n'allongeraient que le combat des
+    # joueurs les mieux équipés, que le plafond par coup tient déjà : le maximum garde le boss faisable sur les plus grosses îles.
     dynamic-stats:
       enabled: true
       health-per-island-level: 0.0005
       health-per-island-member: 40.0
+      max-health: 6000.0
 
   # ---------------------------------------------------------------
   # Boss n°2 : le Creaking. IA vanilla active : il poursuit les joueurs, les frappe, et se fige quand un joueur
@@ -556,12 +560,14 @@ bosses:
       facing: 0
 
     # --- STATISTIQUES ---
-    # PV de base ; les PV réels ajoutent dynamic-stats : base + par niveau d'île × niveau + par membre × membres.
+    # PV de base ; les PV réels ajoutent dynamic-stats : base + par niveau d'île × niveau + par membre × membres, au plus
+    # max-health (0 : pas de maximum ; au-delà, seuls les joueurs les mieux équipés verraient le combat s'allonger).
     health: 800.0
     dynamic-stats:
       enabled: true
       health-per-island-level: 0.0003
       health-per-island-member: 20.0
+      max-health: 6000.0
     # Dégâts de la frappe vanilla (corps à corps).
     attack-damage: 20.0
     # À chaque frappe de mêlée, part des PV MAX du joueur retirée en plus, directement : ni l'armure, ni les
@@ -594,9 +600,10 @@ bosses:
       - LAVA
       - HOT_FLOOR
     # Aucun coup ne retire plus de ce pourcentage des PV max du boss (0 : pas de plafond). Face à un équipement complet
-    # enchanté, c'est ce plafond qui fixe la durée minimale du combat : 0.8 % = au moins 125 coups, quelle que soit la force
-    # du coup. Les phases d'invulnérabilité s'y ajoutent.
-    max-hit-percent: 0.8
+    # enchanté, c'est ce plafond qui fixe la durée minimale du combat : 0.3 % = au moins 334 coups, quelle que soit la force
+    # du coup, même sur le petit boss d'une petite île (le sien, prêté, ou en aide). Un petit équipement reste sous le
+    # plafond et n'est pas touché. Les phases d'invulnérabilité s'y ajoutent.
+    max-hit-percent: 0.3
 
     # --- ARÈNE ---
     # Hors de l'île, ou à plus de max-depth-below-center blocs sous le centre de l'île (vide), le boss est ramené

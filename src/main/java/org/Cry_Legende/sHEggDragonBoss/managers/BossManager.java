@@ -9,6 +9,7 @@ import org.Cry_Legende.sHEggDragonBoss.boss.BossType;
 import org.Cry_Legende.sHEggDragonBoss.boss.CreakingBossController;
 import org.Cry_Legende.sHEggDragonBoss.boss.DragonBossController;
 import org.Cry_Legende.sHEggDragonBoss.config.BossSettings;
+import org.Cry_Legende.sHEggDragonBoss.config.DynamicStats;
 import org.Cry_Legende.sHEggDragonBoss.config.Messages;
 import org.Cry_Legende.sHEggDragonBoss.config.RitualSettings;
 import org.Cry_Legende.sHEggDragonBoss.ritual.RitualProcess;
@@ -219,12 +220,14 @@ public class BossManager {
         return island.getOwner() != null ? messages.journal("island-of", "owner", island.getOwner().getName()) : messages.journal("island-unknown");
     }
 
-    /** PV du boss sur cette île : {@code base + par-niveau × niveau de l'île + par-membre × membres}. */
+    /** PV du boss sur cette île : {@code base + par-niveau × niveau de l'île + par-membre × membres}, au plus {@code max-health}. */
     private double computeHealth(BossSettings settings, Island island) {
         double health = settings.health();
-        if (settings.dynamicStats().enabled()) {
-            health += island.getIslandLevel().doubleValue() * settings.dynamicStats().healthPerIslandLevel();
-            health += island.getIslandMembers(true).size() * settings.dynamicStats().healthPerIslandMember();
+        DynamicStats dynamic = settings.dynamicStats();
+        if (dynamic.enabled()) {
+            health += island.getIslandLevel().doubleValue() * dynamic.healthPerIslandLevel();
+            health += island.getIslandMembers(true).size() * dynamic.healthPerIslandMember();
+            if (dynamic.maxHealth() > 0.0) health = Math.min(health, Math.max(settings.health(), dynamic.maxHealth()));
         }
         return health;
     }

@@ -36,10 +36,11 @@ Règles communes :
 
 - Une île n'a jamais qu'un seul boss (n'importe lequel) ou rituel en cours à la fois.
 - Le rituel demande le privilège d'île `EGG_HATCH` (SuperiorSkyblock2), le même pour les deux boss.
-- Les PV de chaque boss grandissent avec le niveau de l'île et le nombre de membres.
+- Les PV de chaque boss grandissent avec le niveau de l'île et le nombre de membres, jusqu'à `dynamic-stats.max-health` (6 000 sur SkyHand) : au-delà, seuls les joueurs les mieux équipés verraient le combat s'allonger, le boss reste faisable sur les plus grosses îles.
 - Un boss qui disparaît avec son chunk est mis en sommeil puis réveillé avec ses PV ; après un redémarrage, il est repris avec sa phase.
 - Un boss ne vise jamais un joueur invisible (vanish : métadonnée `vanished` de PremiumVanish, SuperVanish ou EssentialsX), en créatif ou en spectateur : ni téléportation, ni Noir, ni attaque.
-- **Plafond par coup.** Aucun coup ne retire plus de `max-hit-percent` % des PV max du boss : c'est ce plafond qui fixe la durée minimale du combat, quelle que soit la force du coup.
+- **Plafond par coup.** Aucun coup ne retire plus de `max-hit-percent` % des PV max du boss (0,3 % sur SkyHand, au moins 334 coups) : c'est ce plafond qui fixe la durée minimale du combat, quelle que soit la force du coup. Un gros équipement sur le petit boss d'une petite île (le sien, prêté, ou venu aider) ne va donc pas plus vite que chez lui, tandis qu'un petit équipement reste sous le plafond et n'est pas touché.
+- **Une mort, une récompense.** Une mort de boss n'est traitée qu'une fois, même si un autre plugin (WildStacker) le fait mourir une seconde fois.
 - **Mort en scène.** Le coup fatal est retenu : le boss tremble, s'élève ou s'affaisse en tournant, des particules l'entourent en spirale, puis un final éclate (explosion, éclats, anneaux qui s'élargissent, colonne de lumière) et le plugin porte le coup de grâce. Le vide et `/kill` passent sans scène. Réglable dans `bosses.<boss>.death`.
 - **Récompenses.** Elles vont au tueur seul (celui qui porte le coup fatal). À la mort : titre et classement des combattants dans le chat (qui a fait quoi, en %, avec le tueur en dernière ligne), puis pour le tueur l'XP (`xp-reward`), `commands` une fois et `roll-commands` `rolls` fois (`{player}` = le tueur), et les objets lâchés sur place. Chaque coup retire des PV au boss et les compte à son auteur (un cœur brisé compte `hearts.credit-percent` % des PV max) ; ce décompte ne sert qu'au classement et au remplacement du tueur : s'il s'est déconnecté pendant la mort en scène ou si le boss tombe d'une autre cause, le joueur qui a le plus infligé au boss reçoit les récompenses à sa place. Une commande par ligne (pas de `;`).
 

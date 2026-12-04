@@ -598,7 +598,8 @@ public class ConfigManager {
         return new DynamicStats(
             in.bool(p + "dynamic-stats.enabled"),
             in.decimal(p + "dynamic-stats.health-per-island-level", 0.0),
-            in.decimal(p + "dynamic-stats.health-per-island-member", 0.0));
+            in.decimal(p + "dynamic-stats.health-per-island-member", 0.0),
+            in.decimal(p + "dynamic-stats.max-health", 0.0));
     }
 
     private Rewards rewards(ConfigReader in, String p) {
